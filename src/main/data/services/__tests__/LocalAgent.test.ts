@@ -411,12 +411,19 @@ describe('local agents on migrated SQLite', () => {
       }
     })
     agentService.updateAgent(agent.id, { instructions: 'Date {{date}} | Model {{model_name}}' })
-    const session = agentSessionService.create({
-      name: 'Prompt Vars',
-      agentId: agent.id,
-      model: 'test::session-model',
-      workspace: { type: 'system' }
-    })
+    const sessionId = crypto.randomUUID()
+    database.db.transaction((tx) =>
+      agentSessionService.createTx(
+        tx,
+        sessionId,
+        { name: 'Prompt Vars', agentId: agent.id, workspace: { type: 'system' } },
+        'conversation',
+        Date.now(),
+        null,
+        { kind: 'cherry', modelId: 'test::session-model' }
+      )
+    )
+    const session = agentSessionService.getById(sessionId)
 
     const acpDriver = await import('@main/ai/runtime/acp/acpDriver')
     const captured: Array<string | { mode: 'append' | 'override'; text: string } | undefined> = []

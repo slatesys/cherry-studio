@@ -494,7 +494,11 @@ export class AcpConnection extends LocalConnection {
       this.abort.signal.throwIfAborted()
     }
     this.gatewayLease = gateway
-    this.authorizedGatewayModel = gateway?.modelSwitch && launch.nativeModel
+    this.authorizedGatewayModel =
+      launch.nativeModel &&
+      (gateway?.modelSwitch || (gateway && dshModelAddress(launch.nativeModel, DEEPSEEK_HARNESS_GATEWAY_ROUTE)))
+        ? launch.nativeModel
+        : undefined
     this.launchConfigSignature = gateway?.modelSwitch ? liveModelSignature : signature
     this.gatewayContextWindow = gateway?.modelSwitch?.contextWindow ?? contextWindow
     this.launchMode = mode

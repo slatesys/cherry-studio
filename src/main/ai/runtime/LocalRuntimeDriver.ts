@@ -85,8 +85,15 @@ export class LocalRuntimeDriver implements AgentSessionRuntimeDriver {
     await prepareAgentSessionWorkspaceDirectory(session)
     const { config, target } = launch
     const agent = session.agentId ? agentService.getAgent(session.agentId) : undefined
-    const promptModelName =
-      (!input.headless ? session.model : undefined) ?? agent?.modelName ?? config.nativeModel ?? undefined
+    const promptModelName = input.headless
+      ? (agent?.modelName ?? agent?.localRuntime?.sourceModelId ?? agent?.localRuntime?.nativeModel ?? undefined)
+      : (config.sourceModelId ??
+        config.nativeModel ??
+        session.model ??
+        agent?.modelName ??
+        agent?.localRuntime?.sourceModelId ??
+        agent?.localRuntime?.nativeModel ??
+        undefined)
     const resolvedInstructions = agent?.instructions?.trim()
       ? await replacePromptVariables(agent.instructions, promptModelName)
       : undefined
